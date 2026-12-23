@@ -70,21 +70,21 @@ test('ESPN preserves badges and filters names without accents',async()=>{
 })
 import {runInNewContext} from 'node:vm'
 
-test('sidebar preview never contacts Google and waits for desktop space',()=>{
+test('responsive preview never contacts Google or mounts in live mode',()=>{
  const source=readFileSync('public/ads.js','utf8')
  function simulate(search,configured=false){
   const rails=[],scripts=[],window={}
   let resize,focus=true
   const desktop={matches:false,addEventListener:(_,fn)=>{resize=fn},removeEventListener:()=>{resize=null}}
   const document={
-   querySelector:()=>configured?{content:'ca-pub-0000000000000000'}:null,
+   querySelector:()=>({content:'ca-pub-3681057417851859'}),
    documentElement:{lang:'pt-BR'},
-   createElement:()=>({dataset:{},append(child){this.child=child}}),
+   createElement:()=>({dataset:{},append(label,child){this.label=label;this.child=child}}),
    body:{classList:{contains:()=>focus},append:el=>rails.push(el)},
    head:{append:el=>scripts.push(el)}
   }
-  const code=configured?source.replace("left:'',right:''","left:'111',right:'222'"):source
-  runInNewContext(code,{document,window,location:{search,protocol:'https:'},URLSearchParams,
+  const code=configured?source.replace("const enabled=false","const enabled=true"):source
+  runInNewContext(code,{document,window,location:{search,protocol:'https:',hostname:'www.mrstream.com.br'},URLSearchParams,
    matchMedia:()=>desktop,MutationObserver:class{constructor(fn){this.fn=fn}observe(){}disconnect(){}}
   })
   assert.equal(rails.length,0)
@@ -95,12 +95,14 @@ test('sidebar preview never contacts Google and waits for desktop space',()=>{
   resize?.()
   return {rails,scripts,window}
  }
- assert.equal(simulate('').rails.length,0)
+ const disabled=simulate('')
+ assert.equal(disabled.rails.length,0)
+ assert.equal(disabled.scripts.length,0)
  const demo=simulate('?preview=ads',true)
- assert.equal(demo.rails.length,2)
+ assert.equal(demo.rails.length,1)
  assert.equal(demo.scripts.length,0)
  const enabled=simulate('',true)
- assert.deepEqual(enabled.rails.map(r=>r.child.dataset.adSlot),['111','222'])
+ assert.deepEqual(enabled.rails.map(r=>r.child.dataset.adSlot),['7924204856'])
  assert.equal(enabled.scripts.length,1)
- assert.equal(enabled.window.adsbygoogle.length,2)
+ assert.equal(enabled.window.adsbygoogle.length,1)
 })

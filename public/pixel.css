@@ -102,17 +102,29 @@ html[data-dark] :is(aside, #language, #language option){background-color:#222232
 #clearDialog footer{justify-content:center;flex-wrap:wrap;gap:16px;margin-bottom:6px}
 #confirmClear{--face:#ff666e;--shade:#cc3449;--text:#640f27}
 
-/* Outside the main column. Nothing overlays the wheel or follows scrolling. */
-.ad-rail{display:none;position:absolute;top:132px;width:120px}
-.ad-left{left:max(12px,calc(25% - 358px))}
-.ad-right{right:max(12px,calc(25% - 358px))}
-.ad-unit{display:block;width:120px;height:600px}
-.ad-preview{display:grid;place-content:center;text-align:center;padding:8px;border:2px dashed var(--muted);color:var(--muted);font:600 14px system-ui}
-@media (min-width:1440px){
- body:not(.focus) .ad-rail{display:block}
+/* One responsive unit, always outside the wheel and its controls. */
+.ad-rail{
+ --ad-width:320px;--ad-height:100px;
+ width:var(--ad-width);margin:24px auto 36px;
+ text-align:center;color:var(--muted);font:500 11px/16px system-ui;
 }
-@media (min-width:1560px){
- .ad-rail,.ad-unit{width:160px}
- .ad-left{left:max(12px,calc(25% - 378px))}
- .ad-right{right:max(12px,calc(25% - 378px))}
+.ad-rail>span{display:block;letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px}
+.ad-unit{display:block;width:var(--ad-width);height:var(--ad-height)}
+.ad-preview{
+ display:grid;align-content:center;gap:6px;border:1px solid var(--line);
+ background:color-mix(in srgb,var(--ink) 4%,var(--paper));font:500 14px system-ui
+}
+.ad-preview::after{content:"320 × 100";font-size:12px}
+.ad-rail:has([data-ad-status="unfilled"]),body.focus .ad-rail{display:none}
+@media(max-width:359px){.ad-rail,.ad-unit{display:none}}
+@media(min-width:800px){
+ .ad-rail{--ad-width:728px;--ad-height:90px}
+ .ad-preview::after{content:"728 × 90"}
+}
+@media(min-width:1560px){
+ .ad-rail{
+  --ad-width:160px;--ad-height:600px;
+  position:absolute;top:122px;right:max(16px,calc(25% - 378px));margin:0
+ }
+ .ad-preview::after{content:"160 × 600"}
 }
