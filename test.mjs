@@ -11,7 +11,7 @@ test('only frontend files are public and served locally',async t=>{
  assert.equal(config.main,'worker.mjs')
  assert.equal(config.ratelimits[0].name,'API_LIMIT')
  const files=readdirSync(config.assets.directory).sort()
- assert.deepEqual(files,['WheelPixel.ttf','ads.js','app.js','index.html','pixel.css','wheels.html','wheels.js'])
+ assert.deepEqual(files,['WheelPixel.ttf','ads.js','app.js','index.html','pixel.css','share.png','wheels.html','wheels.js'])
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
  t.after(()=>server.close())
  const get=path=>fetch('http://127.0.0.1:'+server.address().port+path)
@@ -20,6 +20,18 @@ test('only frontend files are public and served locally',async t=>{
   assert.equal(response.status,200,path)
   assert.ok((await response.arrayBuffer()).byteLength)
  }
+ const html=await (await get('/')).text()
+ const head=html.split('<script>')[0]
+ const meta=key=>head.match(new RegExp('<meta property="og:'+key+'" content="([^"]+)"'))?.[1]
+ assert.equal(meta('url'),'https://www.mrstream.com.br/stream-wheel')
+ assert.ok(meta('title') && meta('description'))
+ const image=new URL(meta('image'))
+ assert.equal(image.protocol,'https:')
+ const res=await get(image.pathname)
+ assert.equal(res.headers.get('content-type'),'image/png')
+ const png=Buffer.from(await res.arrayBuffer())
+ assert.equal(png.readUInt32BE(16),Number(meta('image:width')))
+ assert.equal(png.readUInt32BE(20),Number(meta('image:height')))
  assert.equal((await get('/worker.mjs')).status,404)
  assert.equal((await get('/api/teams?tag=unknown')).status,400)
 })
