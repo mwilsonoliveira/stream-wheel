@@ -101,3 +101,18 @@ html[data-dark] :is(aside, #language, #language option){background-color:#222232
 #clearMessage{margin:16px 0 24px;line-height:1.5}
 #clearDialog footer{justify-content:center;flex-wrap:wrap;gap:16px;margin-bottom:6px}
 #confirmClear{--face:#ff666e;--shade:#cc3449;--text:#640f27}
+
+/* Outside the main column. Nothing overlays the wheel or follows scrolling. */
+.ad-rail{display:none;position:absolute;top:132px;width:120px}
+.ad-left{left:max(12px,calc(25% - 358px))}
+.ad-right{right:max(12px,calc(25% - 358px))}
+.ad-unit{display:block;width:120px;height:600px}
+.ad-preview{display:grid;place-content:center;text-align:center;padding:8px;border:2px dashed var(--muted);color:var(--muted);font:600 14px system-ui}
+@media (min-width:1440px){
+ body:not(.focus) .ad-rail{display:block}
+}
+@media (min-width:1560px){
+ .ad-rail,.ad-unit{width:160px}
+ .ad-left{left:max(12px,calc(25% - 378px))}
+ .ad-right{right:max(12px,calc(25% - 378px))}
+}

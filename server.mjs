@@ -13,7 +13,7 @@ export const server=createServer(async(req,res)=>{
    return res.end(await response.text())
   }
   const files=new Map([
-   ['/','text/html'],['/index.html','text/html'],['/app.js','text/javascript'],
+   ['/','text/html'],['/index.html','text/html'],['/app.js','text/javascript'],['/ads.js','text/javascript'],
    ['/wheels.html','text/html'],['/wheels.js','text/javascript'],['/pixel.css','text/css'],['/WheelPixel.ttf','font/ttf']
   ])
   const type=files.get(url.pathname)

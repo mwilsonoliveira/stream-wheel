@@ -11,7 +11,7 @@ test('only frontend files are public and served locally',async t=>{
  assert.equal(config.main,'worker.mjs')
  assert.equal(config.ratelimits[0].name,'API_LIMIT')
  const files=readdirSync(config.assets.directory).sort()
- assert.deepEqual(files,['WheelPixel.ttf','app.js','index.html','pixel.css','wheels.html','wheels.js'])
+ assert.deepEqual(files,['WheelPixel.ttf','ads.js','app.js','index.html','pixel.css','wheels.html','wheels.js'])
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
  t.after(()=>server.close())
  const get=path=>fetch('http://127.0.0.1:'+server.address().port+path)
@@ -55,4 +55,40 @@ test('ESPN preserves badges and filters names without accents',async()=>{
  ]}]}]})
  const result=await handleApi(req('/api/teams?tag=1&term=gremio'),{upstream})
  assert.deepEqual(await result.json(),{names:['Grêmio'],logos:{'Grêmio':logo},next:null})
+})
+import {runInNewContext} from 'node:vm'
+
+test('sidebar preview never contacts Google and waits for desktop space',()=>{
+ const source=readFileSync('public/ads.js','utf8')
+ function simulate(search,configured=false){
+  const rails=[],scripts=[],window={}
+  let resize,focus=true
+  const desktop={matches:false,addEventListener:(_,fn)=>{resize=fn},removeEventListener:()=>{resize=null}}
+  const document={
+   querySelector:()=>configured?{content:'ca-pub-0000000000000000'}:null,
+   documentElement:{lang:'pt-BR'},
+   createElement:()=>({dataset:{},append(child){this.child=child}}),
+   body:{classList:{contains:()=>focus},append:el=>rails.push(el)},
+   head:{append:el=>scripts.push(el)}
+  }
+  const code=configured?source.replace("left:'',right:''","left:'111',right:'222'"):source
+  runInNewContext(code,{document,window,location:{search,protocol:'https:'},URLSearchParams,
+   matchMedia:()=>desktop,MutationObserver:class{constructor(fn){this.fn=fn}observe(){}disconnect(){}}
+  })
+  assert.equal(rails.length,0)
+  desktop.matches=true
+  resize?.()
+  assert.equal(rails.length,0)
+  focus=false
+  resize?.()
+  return {rails,scripts,window}
+ }
+ assert.equal(simulate('').rails.length,0)
+ const demo=simulate('?preview=ads',true)
+ assert.equal(demo.rails.length,2)
+ assert.equal(demo.scripts.length,0)
+ const enabled=simulate('',true)
+ assert.deepEqual(enabled.rails.map(r=>r.child.dataset.adSlot),['111','222'])
+ assert.equal(enabled.scripts.length,1)
+ assert.equal(enabled.window.adsbygoogle.length,2)
 })
