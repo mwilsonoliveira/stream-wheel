@@ -16,6 +16,7 @@ export const server=createServer(async(req,res)=>{
    ['/','text/html'],['/index.html','text/html'],['/app.js','text/javascript'],['/ads.js','text/javascript'],
    ['/wheels.html','text/html'],['/wheels.js','text/javascript'],['/pixel.css','text/css'],['/WheelPixel.ttf','font/ttf']
   ])
+  if(url.pathname==='/wheels')url.pathname='/wheels.html'
   const type=files.get(url.pathname)
   if(!type)return res.writeHead(404).end()
   const file=url.pathname==='/'?'index.html':url.pathname.slice(1)
@@ -27,4 +28,7 @@ export const server=createServer(async(req,res)=>{
   res.writeHead(502).end()
  }
 })
-if(import.meta.main)server.listen(3000,'127.0.0.1',()=>console.log('http://localhost:3000'))
+if(import.meta.main){
+ const port=Number(process.env.PORT||3000)
+ server.listen(port,'127.0.0.1',()=>console.log('http://localhost:'+port))
+}

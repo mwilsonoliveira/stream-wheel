@@ -90,7 +90,7 @@ if(gallery){
   node.querySelector('h2').textContent=title
   node.querySelector('small').textContent=detail
   const link=node.querySelector('a')
-  link.href='index.html?wheel='+id
+  link.href='./?wheel='+id
   link.textContent=action
   link.setAttribute('aria-label',action+' · '+title)
   gallery.append(node)

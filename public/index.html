@@ -1,6 +1,11 @@
 <!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>html[data-dark]{color-scheme:dark;background:#151520}html[data-dark] body{background:#151520;color:#fafaff}</style>
 <script>
+if(location.pathname==='/stream-wheel'||location.pathname.startsWith('/stream-wheel/')){
+ const base=document.createElement('base')
+ base.href='/stream-wheel/'
+ document.head.append(base)
+}
 try{
  if(JSON.parse(localStorage.streamWheelV2||'{}').dark)document.documentElement.setAttribute('data-dark','')
 }catch{}

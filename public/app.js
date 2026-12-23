@@ -331,7 +331,7 @@ steamButton.textContent=tr('🎮  Games da Steam','🎮  Steam games')
 const browse=document.createElement('button')
 browse.className='browse'
 browse.textContent=tr('Ver mais','See more')
-browse.onclick=()=>{if(!busy)location.href='wheels.html'}
+browse.onclick=()=>{if(!busy)location.href=new URL('wheels',document.baseURI).href}
 menus.append(steamButton,browse)
 const tag=$('#tag'), query=$('#query')
 const steamTags=Array.from(tag.options)
@@ -383,7 +383,7 @@ async function searchCatalog(reset=true){
  try{
   if(location.protocol==='file:')throw Error()
   const params=new URLSearchParams({...filters,start:offset})
-  const response=await fetch((teamMode?'/api/teams?':'/api/steam?')+params,{signal:controller.signal})
+  const response=await fetch((teamMode?'api/teams?':'api/steam?')+params,{signal:controller.signal})
   if(!response.ok)throw Error()
   const {names,next,logos={}}=await response.json()
   if(controller.signal.aborted)return
